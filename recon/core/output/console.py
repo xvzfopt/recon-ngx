@@ -306,7 +306,7 @@ class ConsoleOutput:
             self.write(self.RULER * len(line))
         # Indentation Level: 1
         if level == 1:
-            self.write(f"{self.SPACER}{line.title()}")
+            self.write(f"{self.SPACER}{line}")
             self.write(f"{self.SPACER}{self.RULER * len(line)}")
 
     def table(self, data, header=[], title=''):
