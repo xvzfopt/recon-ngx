@@ -55,7 +55,7 @@ class BaseInterpreter(Cmd):
         self._base_prompt = f"[{colors.COLOR_RNGX_BOLD}{self._recon.get_app_name()}{colors.COLOR_N}]"
 
         # Set header for "help" command
-        self.doc_header = 'Commands (type [help|?] <topic>):'
+        self.doc_header = 'General Commands (type [help|?] <topic>):'
 
         # Set Help Output for when no help is available for specified command
         self.nohelp = f"{colors.COLOR_R}[!] No help on %s{colors.COLOR_N}"
