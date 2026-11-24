@@ -909,6 +909,58 @@ class BaseInterpreter(Cmd):
         #     self._console.error(f"Script file '{path}' not found.")
 
     # =====================================================================================
+    # Command Do Functions: set-verbosity
+    # =====================================================================================
+    def do_verbosity(self, params):
+        '''Manages the app's console verbosity'''
+
+        # Check command was provided
+        if not params:
+            self.help_verbosity()
+            return
+
+        # Check valid subcommand specified
+        arg, params = self._parse_params(params)
+        if arg in self._get_subcommands('verbosity'):
+            return getattr(self, '_do_verbosity_'+arg)(params)
+        # Otherwise print Help
+        self.help_verbosity()
+
+    def _do_verbosity_show(self, params):
+        '''Shows the current verbosity level'''
+        level = self._recon.get_verbosity()
+        level_string = ""
+
+        if level == 0:
+            level_string = "Minimal"
+        elif level == 1:
+            level_string = "Verbose"
+        elif level == 2:
+            level_string = "Debug"
+
+        self._console.output(f"Current Level: {self._recon.get_verbosity()} ({level_string})")
+
+    def _do_verbosity_set(self, params):
+        '''Sets the current verbosity level. Must be 0 (minimal), 1 (verbose) or 2 (debug)'''
+
+        # Check level specified
+        arg, params = self._parse_params(params)
+        if not arg:
+            self._help_verbosity_set()
+            return
+
+        # Validate and apply level
+        try:
+            level = int(arg)
+            if level not in [0, 1, 2]:
+                raise ValueError()
+
+            # Apply level
+            self._recon.set_verbosity(level)
+        except ValueError:
+            self._console.error("Invalid Level specified. Must be 0, 1 or 2")
+
+    # =====================================================================================
     # Command Do Functions: "shell"
     # =====================================================================================
     def do_shell(self, params):
@@ -1300,6 +1352,30 @@ class BaseInterpreter(Cmd):
         return [sub for sub in subs if sub.startswith(text)]
 
     # =====================================================================================
+    # Auto-completion functions: verbosity
+    # =====================================================================================
+    def complete_verbosity(self, text, line, *ignored):
+        '''
+        Auto-completion for verbosity command
+
+        :param text: The subcommand text to auto-complete, which has been typed so far
+        :type text: str
+        :param line: The entire line that has been typed so far
+        :type line: str
+        :returns: List of matching subcommands, if found
+        :rtype: list
+        '''
+        arg, params = self._parse_params(line.split(' ', 1)[1])
+        subs = self._get_subcommands('verbosity')
+
+        # If directly matching sub-command found, return it
+        if arg in subs:
+            return getattr(self, '_complete_verbosity_'+arg)(text, params)
+
+        # Else return all available matching subcommands
+        return [sub for sub in subs if sub.startswith(text)]
+
+    # =====================================================================================
     # Command Help Functions
     # =====================================================================================
     def help_useragent(self):
@@ -1409,6 +1485,14 @@ class BaseInterpreter(Cmd):
     def _help_spool_start(self):
         self._console.write(getattr(self, '_do_spool_start').__doc__)
         self._console.write(f"{os.linesep}Usage: spool start <filename>{os.linesep}")
+
+    def help_verbosity(self):
+        self._console.write(getattr(self, 'do_verbosity').__doc__)
+        self._console.write(f"{os.linesep}Usage: verbosity <{'|'.join(self._get_subcommands('verbosity'))}> [...]{os.linesep}")
+
+    def _help_verbosity_set(self):
+        self._console.write(getattr(self, '_do_verbosity_set').__doc__)
+        self._console.write(f"{os.linesep}Usage: verbosity set <level> {os.linesep}")
 
     # =====================================================================================
     # Getters
