@@ -78,7 +78,7 @@ class ConsoleOutput:
             self._stdout.write(line)
 
         # Record to log for later usage
-        self.__output.append(utils.ansi_clean(line))
+        self.__output.append(utils.ansi_clean(line).strip("\n").strip("\r"))
 
         # Spool to file
         if self._spool_dest:
