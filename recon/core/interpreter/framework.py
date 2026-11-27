@@ -115,7 +115,7 @@ class FrameworkInterpreter(BaseInterpreter):
         if modules:
             for module in modules:
                 rows = []
-                for key in ('path', 'name', 'authors', 'version', 'last_updated', 'description', 'required_keys', 'dependencies', 'files', 'status'):
+                for key in ('path', 'name', 'authors', 'version', 'is_runnable', 'last_updated', 'description', 'required_keys', 'dependencies', 'files', 'status'):
                     if key in module:
                         row = (key, module[key])
                         rows.append(row)

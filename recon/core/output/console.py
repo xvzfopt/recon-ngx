@@ -52,7 +52,7 @@ class ConsoleOutput:
         # Keep track of all console output for future checking/tests
         self.__output = []
 
-    def write(self, line, end="\n", suppress=False):
+    def write(self, line, end="\n", suppress=False, level=0):
         '''
         Main Console write function. Provides Cmd class with a stdout abstraction layer so that we can handle
         spooling
@@ -64,7 +64,11 @@ class ConsoleOutput:
         :param suppress: Suppresses output from actually being printed to the console. This is used in cases where
             output should be logged or written to a spool file, but not printed because that is being handled elsewhere
             e.g. when the ProgressBar is being used
+        :param level: The indentation level to use, if any. Defaults to 0 (no indentation)
+        :type level: int
         '''
+        line = f"{self.SPACER * level}{line}"
+
         # Append line delimiter if not present
         if not line.endswith(end):
             line += end
@@ -249,6 +253,12 @@ class ConsoleOutput:
         self.write(f"{colors.COLOR_B}[*]{colors.COLOR_N} {line}")
         pass
 
+    def empty_line(self):
+        '''
+        Prints an empty line to the console
+        '''
+        self.write(os.linesep)
+
     def code_line(self, line):
         '''
         Formats and prints normal output
@@ -299,15 +309,10 @@ class ConsoleOutput:
         line = line
         self.write('')
 
-        # Indentation Level: 0
         if level == 0:
-            self.write(self.RULER * len(line))
-            self.write(line.upper())
-            self.write(self.RULER * len(line))
-        # Indentation Level: 1
-        if level == 1:
-            self.write(f"{self.SPACER}{line.title()}")
-            self.write(f"{self.SPACER}{self.RULER * len(line)}")
+            self.write(f"{self.SPACER * level}{self.RULER * len(line)}")
+        self.write(f"{self.SPACER * level}{line}")
+        self.write(f"{self.SPACER * level}{self.RULER * len(line)}")
 
     def table(self, data, header=[], title=''):
         '''
