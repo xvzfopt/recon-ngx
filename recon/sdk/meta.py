@@ -35,6 +35,7 @@ class ModuleMetadata:
     name: str
     description: str
     version: str = "1.0.0"
+    is_runnable: bool = True
     authors: list = field(default_factory=list)
     comments: list = field(default_factory=list)
     options: list = field(default_factory=list)

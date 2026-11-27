@@ -868,6 +868,15 @@ class BaseModule:
         '''
         return self.__recon.get_verbosity()
 
+    def is_runnable(self):
+        '''
+        Checks whether the module is runnable and supports module_run() based execution
+
+        :returns: True if module supports module_run(), otherwise False
+        :rtype: bool
+        '''
+        return self.get_meta_property("is_runnable")
+
     def __get_db(self):
         '''
         Gets the current Database instance

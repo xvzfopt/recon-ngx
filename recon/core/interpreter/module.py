@@ -320,6 +320,11 @@ class ModuleInterpreter(BaseInterpreter):
         '''Runs the loaded module'''
         inputs = []
 
+        # Check for run support
+        if not self._module.is_runnable():
+            self._console.error("Module is not runnable. See 'help' for module commands")
+            return
+
         # Run the Module!
         try:
             # Process Inputs
