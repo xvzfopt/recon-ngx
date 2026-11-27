@@ -253,6 +253,12 @@ class ConsoleOutput:
         self.write(f"{colors.COLOR_B}[*]{colors.COLOR_N} {line}")
         pass
 
+    def empty_line(self):
+        '''
+        Prints an empty line to the console
+        '''
+        self.write(os.linesep)
+
     def code_line(self, line):
         '''
         Formats and prints normal output

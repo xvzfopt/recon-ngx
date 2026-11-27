@@ -212,14 +212,21 @@ class BaseModule:
         '''
         self.__get_console().output(line)
 
-    def write(self, line, indent=0):
+    def empty_line(self):
+        '''
+        Writes an empty line to the console
+        '''
+        self.__get_console().empty_line()
+
+    def write(self, line, level=0):
         '''
         Writes a raw output line to the console, with no additional formatting or spacing
 
         :param line: The message/data to print
         :type line: str
+        :param level: Indentation level, if desired. Default to 0 (no indentation)
         '''
-        self.__get_console().write(line, indent=indent)
+        self.__get_console().write(line, level=level)
 
     def error(self, line):
         '''
