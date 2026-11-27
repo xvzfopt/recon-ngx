@@ -17,6 +17,7 @@ import inspect
 # =====================================================================================
 # Imports: Internal
 # =====================================================================================
+from recon.core.output import colors
 from recon.core.options import Options
 from recon.core.output import ProgressBar
 from recon.sdk.exceptions import ModuleValidationException
@@ -34,6 +35,8 @@ class BaseModule:
     # Properties
     # =====================================================================================
     meta = None
+    RUNNABLE = True # Controls whether the module is runnable via the run() command
+    CONSOLE_COLORS = colors
 
     # =====================================================================================
     # Functions
@@ -178,6 +181,100 @@ class BaseModule:
         clean-up or tear-down tasks
         '''
         pass
+
+    def module_welcome(self):
+        '''
+        Prints an optional welcome message when the module is loaded
+        '''
+        return
+
+    # =====================================================================================
+    # Custom Commands Functionality
+    # =====================================================================================
+    def get_command_functions(self):
+        '''
+        Gets any custom commands that the module has implemented
+
+        :returns: List of custom command functions
+        :rtype: list
+        '''
+        functions = {}
+
+        for attr in dir(self):
+            if attr.startswith("do_"):
+                functions[attr] = getattr(self, attr)
+
+        return functions
+
+    def get_help_functions(self):
+        '''
+        Gets any custom command help functions that the module has implemented
+
+        :returns: List of custom command help functions
+        :rtype: list
+        '''
+        functions = {}
+
+        for attr in dir(self):
+            if attr.startswith("help_"):
+                functions[attr] = getattr(self, attr)
+
+        return functions
+
+    def get_complete_functions(self):
+        '''
+        Gets any custom command autocompletion functions that the module has implemented
+
+        :returns: List of custom command complete functions
+        :rtype: list
+        '''
+        functions = {}
+
+        for attr in dir(self):
+            if attr.startswith("complete_"):
+                functions[attr] = getattr(self, attr)
+
+        return functions
+
+    def _get_subcommands(self, command):
+        '''
+        Gets available subcommands for a specific command
+
+        :param command: The command to get available subcommands for
+        :type command: str
+        :returns: A list of available subcommands
+        :rtype: list
+        '''
+        subcommands = []
+        prefix = f"_do_{command}_"
+
+        for method in dir(self):
+            # Ignore irrelevant methods
+            if not method.startswith(prefix):
+                continue
+
+            # Cater for commands with hyphens
+            suffix = method[len(prefix):].replace("__", "-")
+            if "_" not in suffix and suffix:
+                subcommands.append(suffix)
+
+        return subcommands
+
+    def _parse_command(self, _input):
+        '''
+        Parses command/action parameter string into an argument and its sub-parameters
+
+        :param params: The parameter string
+        :type params: str
+        :returns: Tuple containing 1) argument and 2) parameter list
+        :rtype: tuple(str, list)
+        '''
+        params = _input.split()
+        arg = ''
+        if params:
+            arg = params.pop(0)
+        params = ' '.join(params)
+        return arg, params
 
     # =====================================================================================
     # Keys Functions (Backward compatibility)

@@ -1654,10 +1654,18 @@ class BaseInterpreter(Cmd):
         :rtype: list
         '''
         subcommands = []
-        pattern = re.compile(r"_do_%s_[^_]+$" % command)
+        prefix = f"_do_{command}_"
+
         for method in dir(self):
-            if pattern.match(method):
-                subcommands.append(method.split("_")[-1])
+            # Ignore irrelevant methods
+            if not method.startswith(prefix):
+                continue
+
+            # Cater for commands with hyphens
+            suffix = method[len(prefix):].replace("__", "-")
+            if "_" not in suffix and suffix:
+                subcommands.append(suffix)
+
         return subcommands
 
     def _get_db_table_names(self):

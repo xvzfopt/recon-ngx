@@ -56,7 +56,44 @@ class ModuleInterpreter(BaseInterpreter):
 
         :note: Overrides base start to avoid banner print
         '''
-        self.cmdloop()
+
+        # =====================================================================================
+        # Preload: Custom Module Commands
+        # =====================================================================================
+        self._console.debug("Checking for custom module commands...")
+
+        # Load command functions
+        for function_name, function in self._module.get_command_functions().items():
+            setattr(self, function_name, function)
+            self._console.debug("Added custom command function: %s" % function_name)
+
+        # Load help functions
+        for function_name, function in self._module.get_help_functions().items():
+            setattr(self, function_name, function)
+            self._console.debug("Added custom help function: %s" % function_name)
+
+        # Load complete functions
+        for function_name, function in self._module.get_complete_functions().items():
+            setattr(self, function_name, function)
+            self._console.debug("Added custom complete function: %s" % function_name)
+
+        # Print Module Welcome Message
+        self._module.module_welcome()
+
+        # Start Interpreter
+        while True:
+            try:
+                self.cmdloop()
+            except KeyboardInterrupt:
+                self._console.write("")
+                self._console.alert("Use the 'exit' command to quit, or 'back' to leave the module")
+                continue
+            break
+
+    def subcommand_caller(self, function):
+        self._module.preflight()
+        self._module.module_pre()
+        function()
 
     def reload(self, new_module=None):
         '''
@@ -405,6 +442,24 @@ class ModuleInterpreter(BaseInterpreter):
         return True
 
     # =====================================================================================
+    # Help override
+    # =====================================================================================
+    def do_help(self, arg):
+        'List available commands with "help" or detailed help with "help cmd".'
+        if arg:
+            return super(ModuleInterpreter, self).do_help(arg)
+        self._print_help(dir(self._module), "Module Commands")
+        self._print_help(self.get_names())
+
+    def completenames(self, text, *ignored):
+        '''
+        Module Interpreter completenames override. Ensures that custom mdoule complete functions
+        are taken into account
+        '''
+        dotext = 'do_'+text
+        return [a[3:] for a in self.get_names() + dir(self._module) if a.startswith(dotext)]
+
+    # =====================================================================================
     # Auto-completion Functions: goptions
     # =====================================================================================
     def complete_goptions(self, text, line, *ignored):
@@ -519,6 +574,53 @@ class ModuleInterpreter(BaseInterpreter):
     # =====================================================================================
     # Internal Helpers
     # =====================================================================================
+    def _print_help(self, functions, title_override=None):
+        '''
+        Prints Command help specifically for the module interpreter
+
+        :param functions: The list of available functions that the user can interact with
+        :type functions: list
+        :param title_override: Optional title override
+        :type title_override: str
+        '''
+        cmds_doc = []
+        cmds_undoc = []
+        topics = set()
+
+        # Process Topics
+        for function in functions:
+            if function.startswith('help_'):
+                topics.add(function[5:])
+        functions.sort()
+
+        # Process functions
+        for function in functions:
+            if function.startswith('do_'):
+                command = function[3:]
+
+                # Check for duplicates
+                if command in cmds_doc or command in cmds_undoc:
+                    continue
+
+                if command in topics:
+                    cmds_doc.append(command)
+                    topics.remove(command)
+                elif getattr(self, function).__doc__:
+                    cmds_doc.append(command)
+                else:
+                    cmds_undoc.append(command)
+
+        # Process Title
+        title = self.doc_header
+        if title_override:
+            title = title.replace("General Commands", title_override)
+
+        # Print Help Documentation
+        self.stdout.write("%s\n"%str(self.doc_leader))
+        self.print_topics(title, cmds_doc, 15,80)
+        self.print_topics(self.misc_header,  sorted(topics),15,80)
+        self.print_topics(self.undoc_header, cmds_undoc, 15,80)
+
     def _get_source_type(self, source_value):
         '''
         Gets the source type for the specified SOURCE option value
