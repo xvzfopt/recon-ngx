@@ -212,14 +212,14 @@ class BaseModule:
         '''
         self.__get_console().output(line)
 
-    def write(self, line):
+    def write(self, line, indent=0):
         '''
         Writes a raw output line to the console, with no additional formatting or spacing
 
         :param line: The message/data to print
         :type line: str
         '''
-        self.__get_console().write(line)
+        self.__get_console().write(line, indent=indent)
 
     def error(self, line):
         '''
