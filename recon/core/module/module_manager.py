@@ -215,6 +215,9 @@ class ModuleManager:
             current_module = self.get_module_instance(mod_info["fqn"])
             saved_options = deepcopy(current_module.get_options())
 
+            # Call module pre reload if being reloaded
+            current_module.module_pre_reload()
+
             # Clean current imports & instances
             importlib.invalidate_caches()
             sys.modules.pop(mod_info["loadname"])
@@ -240,6 +243,10 @@ class ModuleManager:
             # Restore options
             if saved_options:
                 mod_instance._options = saved_options
+
+            # Call module post reload if being reloaded
+            if reload:
+                mod_instance.module_post_reload()
 
             # Success
             return True, mod_instance
