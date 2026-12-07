@@ -23,6 +23,7 @@ class ModuleMetadata:
         name: The module's name
         author: The name(s) of the module's author(s)
         version: The module's version number in the format MAJ.MIN.PATCH
+        is_runnable: Whether the module is runnable via the `run` command
         description: A description of the module and the functionality it provides
         comments: List of module comments displayed when the "info" command is run
         options: List of module options (ModuleOption instances)
