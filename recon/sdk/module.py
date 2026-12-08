@@ -188,6 +188,22 @@ class BaseModule:
         '''
         return
 
+    def module_pre_reload(self):
+        '''
+        Module pre-reload function. Called just before the module is unloaded pending a reload.
+
+        Gives the module a chance to perform any steps prior to being unloaded
+        '''
+        return
+
+    def module_post_reload(self):
+        '''
+        Module post-reload function. Called just after the module is reloaded
+
+        Gives the module a chance to perform any steps following a reload
+        '''
+        return
+
     # =====================================================================================
     # Custom Commands Functionality
     # =====================================================================================
